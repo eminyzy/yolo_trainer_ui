@@ -13,61 +13,64 @@ import customtkinter as ctk
 ctk.set_appearance_mode("dark")
 
 
-def _mono_theme() -> str:
-    """customtkinter'in 'blue' temasini siyah-beyaz tonlara cevirip gecici dosyaya yazar."""
+BG_COLOR = "#0e1014"
+SIDEBAR_COLOR = "#14171d"
+CARD_COLOR = "#171a21"
+CARD_BORDER = "#252a34"
+FIELD_COLOR = "#0f1216"
+SOFT_COLOR = "#222732"
+SOFT_HOVER = "#2d3341"
+TEXT_COLOR = "#e8eaf0"
+MUTED_TEXT = "#8b93a5"
+ACCENT = "#ff8a3d"
+ACCENT_HOVER = "#ff9e5e"
+ACCENT_TEXT = "#1a0d02"
+OK_COLOR = "#4ade80"
+WARN_COLOR = "#fbbf24"
+ERR_COLOR = "#f87171"
+UI_FONT = "Segoe UI" if sys.platform == "win32" else None
+MONO_FONT = "Consolas" if sys.platform == "win32" else "DejaVu Sans Mono"
+
+
+def _app_theme() -> str:
+    """customtkinter'in 'blue' temasini uygulama renklerine cevirip gecici dosyaya yazar."""
+    colors = {
+        "CTk": {"fg_color": BG_COLOR},
+        "CTkToplevel": {"fg_color": BG_COLOR},
+        "CTkFrame": {"fg_color": CARD_COLOR, "top_fg_color": CARD_COLOR,
+                     "border_color": CARD_BORDER, "corner_radius": 12},
+        "CTkButton": {"fg_color": SOFT_COLOR, "hover_color": SOFT_HOVER,
+                      "text_color": TEXT_COLOR, "text_color_disabled": "#5b6272",
+                      "corner_radius": 8},
+        "CTkCheckBox": {"fg_color": ACCENT, "hover_color": ACCENT_HOVER,
+                        "border_color": "#4a5263", "checkmark_color": ACCENT_TEXT,
+                        "text_color": TEXT_COLOR},
+        "CTkSwitch": {"progress_color": ACCENT, "fg_color": "#353b49",
+                      "button_color": TEXT_COLOR, "text_color": TEXT_COLOR},
+        "CTkEntry": {"fg_color": FIELD_COLOR, "border_color": CARD_BORDER,
+                     "text_color": TEXT_COLOR, "placeholder_text_color": "#646c7e",
+                     "corner_radius": 8, "border_width": 1},
+        "CTkComboBox": {"fg_color": FIELD_COLOR, "border_color": CARD_BORDER,
+                        "button_color": CARD_BORDER, "button_hover_color": SOFT_HOVER,
+                        "text_color": TEXT_COLOR, "corner_radius": 8, "border_width": 1},
+        "CTkProgressBar": {"fg_color": SOFT_COLOR, "progress_color": ACCENT},
+        "CTkTextbox": {"fg_color": FIELD_COLOR, "border_color": CARD_BORDER,
+                       "text_color": "#cdd2dd"},
+        "CTkScrollbar": {"button_color": "#2f3542", "button_hover_color": "#434b5c"},
+        "CTkLabel": {"text_color": TEXT_COLOR},
+        "DropdownMenu": {"fg_color": CARD_COLOR, "hover_color": SOFT_HOVER,
+                         "text_color": TEXT_COLOR},
+    }
     try:
-        base = os.path.join(
-            os.path.dirname(ctk.__file__), "assets", "themes", "blue.json"
-        )
+        base = os.path.join(os.path.dirname(ctk.__file__), "assets", "themes", "blue.json")
         with open(base, encoding="utf-8") as f:
             theme = json.load(f)
-
-        def setv(widget: str, key: str, dark: str) -> None:
-            cur = theme.get(widget, {}).get(key)
-            if isinstance(cur, list) and len(cur) == 2:
-                theme[widget][key] = [cur[0], dark]
-            elif widget in theme:
-                theme[widget][key] = dark
-
-        setv("CTk", "fg_color", "#000000")
-        setv("CTkFrame", "fg_color", "#0b0b0b")
-        setv("CTkFrame", "top_fg_color", "#141414")
-        setv("CTkFrame", "border_color", "#2a2a2a")
-        setv("CTkButton", "fg_color", "#262626")
-        setv("CTkButton", "hover_color", "#3d3d3d")
-        setv("CTkButton", "border_color", "#ffffff")
-        setv("CTkButton", "text_color", "#ffffff")
-        setv("CTkButton", "text_color_disabled", "#6b6b6b")
-        setv("CTkCheckBox", "fg_color", "#f5f5f5")
-        setv("CTkCheckBox", "hover_color", "#cfcfcf")
-        setv("CTkCheckBox", "border_color", "#8f8f8f")
-        setv("CTkCheckBox", "checkmark_color", "#000000")
-        setv("CTkCheckBox", "text_color", "#ffffff")
-        setv("CTkEntry", "fg_color", "#111111")
-        setv("CTkEntry", "border_color", "#333333")
-        setv("CTkEntry", "text_color", "#ffffff")
-        setv("CTkEntry", "placeholder_text_color", "#7a7a7a")
-        setv("CTkComboBox", "fg_color", "#111111")
-        setv("CTkComboBox", "border_color", "#333333")
-        setv("CTkComboBox", "button_color", "#2f2f2f")
-        setv("CTkComboBox", "button_hover_color", "#4a4a4a")
-        setv("CTkComboBox", "text_color", "#ffffff")
-        setv("CTkOptionMenu", "fg_color", "#262626")
-        setv("CTkOptionMenu", "button_color", "#2f2f2f")
-        setv("CTkOptionMenu", "button_hover_color", "#4a4a4a")
-        setv("CTkProgressBar", "fg_color", "#262626")
-        setv("CTkProgressBar", "progress_color", "#f5f5f5")
-        setv("CTkTextbox", "fg_color", "#050505")
-        setv("CTkTextbox", "border_color", "#2a2a2a")
-        setv("CTkTextbox", "text_color", "#d9d9d9")
-        setv("CTkScrollbar", "button_color", "#3a3a3a")
-        setv("CTkScrollbar", "button_hover_color", "#5a5a5a")
-        setv("CTkLabel", "text_color", "#ffffff")
-        setv("DropdownMenu", "fg_color", "#111111")
-        setv("DropdownMenu", "hover_color", "#2f2f2f")
-        setv("DropdownMenu", "text_color", "#ffffff")
-
-        path = os.path.join(tempfile.gettempdir(), "kadrone_mono_theme.json")
+        for widget, values in colors.items():
+            if widget in theme:
+                theme[widget].update(values)
+        if UI_FONT and "CTkFont" in theme:
+            theme["CTkFont"]["Windows"]["family"] = UI_FONT
+        path = os.path.join(tempfile.gettempdir(), "kadrone_ui_theme.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(theme, f)
         return path
@@ -75,17 +78,7 @@ def _mono_theme() -> str:
         return "blue"
 
 
-ctk.set_default_color_theme(_mono_theme())
-
-BG_COLOR = "#000000"
-CARD_COLOR = "#0b0b0b"
-CARD_BORDER = "#2e2e2e"
-MUTED_TEXT = "#8f8f8f"
-NAV_BG = "#0a0a0a"
-NAV_ACTIVE_BG = "#f5f5f5"
-NAV_ACTIVE_FG = "#000000"
-NAV_IDLE_BG = "#161616"
-NAV_IDLE_FG = "#cfcfcf"
+ctk.set_default_color_theme(_app_theme())
 
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\[\?[0-9;]*[a-zA-Z]|\[K")
 EPOCH_LINE_RE = re.compile(
@@ -217,13 +210,240 @@ NEG_COLLECTOR_CODE = "\n".join(
 )
 
 
+def _read_gpu() -> Optional[list[tuple[int, str, str, str, str]]]:
+    """nvidia-smi ile her ekran karti icin (sicaklik, kullanim, vram, vram_toplam, no) okur."""
+    try:
+        out = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=temperature.gpu,utilization.gpu,memory.used,memory.total,index",
+                "--format=csv,noheader,nounits",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        if out.returncode != 0:
+            return None
+        gpus = []
+        for line in out.stdout.strip().splitlines():
+            temp, util, used, total, index = [v.strip() for v in line.split(",")]
+            gpus.append((int(temp), util, used, total, index))
+        return gpus or None
+    except Exception:
+        return None
+
+
+def _read_ram() -> Optional[tuple[float, float]]:
+    """Sistem RAM'i (kullanilan_gb, toplam_gb). psutil yoksa Windows/Linux yedegi kullanilir."""
+    gb = 1024 ** 3
+    try:
+        import psutil
+
+        mem = psutil.virtual_memory()
+        return (mem.total - mem.available) / gb, mem.total / gb
+    except Exception:
+        pass
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class MemStatus(ctypes.Structure):
+                _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                    (n, ctypes.c_ulonglong)
+                    for n in ("total", "avail", "tp", "ap", "tv", "av", "ext")
+                ]
+
+            st = MemStatus()
+            st.length = ctypes.sizeof(st)
+            if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):
+                return None
+            return (st.total - st.avail) / gb, st.total / gb
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            info = {k: int(v.split()[0]) * 1024 for k, v in (l.split(":", 1) for l in f)}
+        return (info["MemTotal"] - info["MemAvailable"]) / gb, info["MemTotal"] / gb
+    except Exception:
+        return None
+
+
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
+SETTINGS_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "kadrone_settings.json"
+)
+SETTING_FIELDS = (
+    "data_entry", "model_var", "name_entry", "imgsz_var", "epochs_entry",
+    "batch_entry", "patience_entry", "mosaic_entry", "device_entry",
+    "workers_entry", "cache_var", "video_model_var", "test_video_var",
+    "test_out_dir_var", "neg_out_dir_var", "conf_entry", "neg_min_conf_entry",
+    "neg_max_conf_entry", "neg_cooldown_entry", "neg_preview_var",
+    "neg_mode_var", "neg_bg_entry", "neg_enabled_var", "live_conf_entry",
+)
+
+
+def check_dataset(yaml_path: str) -> str:
+    """data.yaml'daki train/val/test setlerini tarar, Turkce rapor dondurur."""
+    import hashlib
+
+    import yaml
+
+    with open(yaml_path, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f) or {}
+    yaml_dir = os.path.dirname(os.path.abspath(yaml_path))
+    root = os.path.normpath(os.path.join(yaml_dir, str(cfg.get("path") or "")))
+    if not os.path.isdir(root):
+        root = yaml_dir
+    names = cfg.get("names") or []
+    if isinstance(names, list):
+        names = dict(enumerate(names))
+    nc = len(names) or int(cfg.get("nc") or 0)
+
+    def resolve(entry: str) -> str:
+        path = os.path.normpath(os.path.join(root, entry))
+        if not os.path.exists(path) and entry.startswith("../"):
+            path = os.path.normpath(os.path.join(root, entry[3:]))
+        return path
+
+    def list_images(entry: str) -> list[str]:
+        path = resolve(entry)
+        if os.path.isdir(path):
+            return sorted(
+                os.path.join(d, n)
+                for d, _, files in os.walk(path)
+                for n in files
+                if os.path.splitext(n)[1].lower() in IMAGE_EXTS
+            )
+        if os.path.isfile(path) and path.endswith(".txt"):
+            base = os.path.dirname(path)
+            with open(path, encoding="utf-8") as f:
+                return [os.path.normpath(os.path.join(base, l.strip())) for l in f if l.strip()]
+        return []
+
+    out = [f"=== VERİ SETİ KONTROLÜ: {yaml_path} ==="]
+    hashes: dict[str, dict[str, str]] = {}
+    problems = 0
+    for split in ("train", "val", "test"):
+        entry = cfg.get(split)
+        if not entry:
+            if split != "test":
+                out.append(f"\n✖ '{split}' yolu data.yaml'da yok.")
+                problems += 1
+            continue
+        entries = entry if isinstance(entry, list) else [entry]
+        images = [img for e in entries for img in list_images(str(e))]
+        if not images:
+            out.append(f"\n✖ {split}: resim bulunamadı ({entry})")
+            problems += 1
+            continue
+
+        missing, empty, unreadable = [], 0, []
+        bad: list[str] = []
+        counts: dict[int, int] = {}
+        hashes[split] = {}
+        for img in images:
+            try:
+                with open(img, "rb") as f:
+                    hashes[split][hashlib.md5(f.read()).hexdigest()] = img
+            except OSError:
+                unreadable.append(img)
+                continue
+            parts = img.replace("\\", "/").rsplit("/images/", 1)
+            label = os.path.splitext("/labels/".join(parts))[0] + ".txt"
+            if not os.path.isfile(label):
+                missing.append(img)
+                continue
+            try:
+                with open(label, encoding="utf-8-sig") as f:
+                    lines = [l.split() for l in f if l.strip()]
+            except (OSError, UnicodeDecodeError):
+                bad.append(f"{label}: dosya okunamadı")
+                continue
+            if not lines:
+                empty += 1
+            for no, vals in enumerate(lines, 1):
+                try:
+                    cls = int(vals[0])
+                    coords = [float(v) for v in vals[1:]]
+                except ValueError:
+                    bad.append(f"{label} satır {no}: sayı olmayan değer")
+                    continue
+                # 4 deger: kutu; 6+ cift sayida deger: poligon
+                if not (len(coords) == 4 or (len(coords) >= 6 and len(coords) % 2 == 0)):
+                    bad.append(f"{label} satır {no}: eksik/fazla değer")
+                elif not all(0.0 <= v <= 1.0 for v in coords):
+                    bad.append(f"{label} satır {no}: koordinat 0-1 dışında")
+                elif len(coords) == 4 and (coords[2] <= 0 or coords[3] <= 0):
+                    bad.append(f"{label} satır {no}: genişlik/yükseklik sıfır")
+                elif cls < 0 or (nc and cls >= nc):
+                    bad.append(f"{label} satır {no}: geçersiz sınıf no {cls}")
+                else:
+                    counts[cls] = counts.get(cls, 0) + 1
+
+        out.append(f"\n[{split}] {len(images)} resim")
+        out.append(f"  Etiket dosyası olmayan: {len(missing)}   Boş etiket (arka plan): {empty}")
+        for cls in sorted(set(counts) | set(range(nc))):
+            out.append(f"  {names.get(cls, cls)}: {counts.get(cls, 0)} nesne")
+        if not counts:
+            out.append("  ✖ Hiç geçerli nesne etiketi yok.")
+            problems += 1
+        for title, items in (
+            ("Etiketsiz resim", missing),
+            ("Hatalı etiket", bad),
+            ("Okunamayan resim", unreadable),
+        ):
+            if items:
+                out.append(f"  ⚠ {title}: {len(items)} (ilk 5)")
+                out.extend(f"     {i}" for i in items[:5])
+        problems += len(bad) + len(unreadable)
+
+    if "train" in hashes and "val" in hashes:
+        same = set(hashes["train"]) & set(hashes["val"])
+        if same:
+            problems += len(same)
+            out.append(f"\n⚠ Aynı resim hem train hem val'de: {len(same)} (ilk 5)")
+            out.extend(f"     {hashes['val'][h]}" for h in list(same)[:5])
+        else:
+            out.append("\n✔ train ve val arasında birebir aynı resim yok.")
+    out.append(
+        "\n✔ Hata bulunmadı." if not problems else f"\n✖ Düzeltilmesi gereken {problems} sorun var."
+    )
+    return "\n".join(out) + "\n"
+
+
+def read_results_csv(path: str) -> dict[int, dict[str, float]]:
+    """Ultralytics results.csv dosyasini grafik verisine cevirir."""
+    import csv
+
+    columns = {
+        "box": "train/box_loss", "cls": "train/cls_loss", "dfl": "train/dfl_loss",
+        "map50": "metrics/mAP50(B)", "map": "metrics/mAP50-95(B)",
+    }
+    history: dict[int, dict[str, float]] = {}
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for raw in csv.DictReader(f):
+            row = {k.strip(): (v or "").strip() for k, v in raw.items() if k}
+            try:
+                epoch = int(float(row["epoch"]))
+            except (KeyError, ValueError):
+                continue
+            values = {}
+            for key, column in columns.items():
+                try:
+                    values[key] = float(row[column])
+                except (KeyError, ValueError):
+                    pass
+            if values:
+                history[epoch] = values
+    return history
+
+
 class YoloTrainerApp(ctk.CTk):
     def __init__(self) -> None:
         super().__init__()
 
         self.title("KADRONE YOLO Trainer")
-        self.geometry("1080x860")
-        self.minsize(920, 720)
+        self.geometry("1100x780")
+        self.minsize(960, 660)
 
         self.process: Optional[subprocess.Popen[str]] = None
         self.is_training: bool = False
@@ -250,91 +470,227 @@ class YoloTrainerApp(ctk.CTk):
 
     def build_ui(self) -> None:
         self.configure(fg_color=BG_COLOR)
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
 
-        header = ctk.CTkFrame(self, fg_color="transparent")
-        header.pack(fill="x", padx=20, pady=(12, 6))
+        side = ctk.CTkFrame(self, width=224, fg_color=SIDEBAR_COLOR, corner_radius=0)
+        side.grid(row=0, column=0, sticky="nsew")
+        side.pack_propagate(False)
 
         self._logo_img = self._load_logo()
         if self._logo_img is not None:
-            ctk.CTkLabel(header, image=self._logo_img, text="").pack(
-                side="left", padx=(0, 12)
+            ctk.CTkLabel(side, image=self._logo_img, text="").pack(
+                anchor="w", padx=20, pady=(22, 2)
+            )
+        else:
+            ctk.CTkLabel(side, text="KADRONE", font=self._font(22, True)).pack(
+                anchor="w", padx=20, pady=(22, 0)
             )
         ctk.CTkLabel(
-            header,
-            text="YOLO Eğitim Paneli" if self._logo_img is not None else "KADRONE YOLO Eğitim Paneli",
-            font=ctk.CTkFont(size=22, weight="bold"),
-        ).pack(side="left")
+            side, text="YOLO Trainer", text_color=MUTED_TEXT, font=self._font(12)
+        ).pack(anchor="w", padx=20, pady=(0, 18))
 
-        self.stop_btn = ctk.CTkButton(
-            header,
-            text="■ Durdur",
-            height=30,
-            width=95,
-            corner_radius=15,
-            font=ctk.CTkFont(size=13, weight="bold"),
-            fg_color="#2b2b2b",
-            hover_color="#444444",
-            state="disabled",
-            command=self.stop_training,
-        )
-        self.stop_btn.pack(side="right", padx=(10, 0))
-
-        self.status_badge = ctk.CTkLabel(
-            header,
-            text="● Hazır",
-            text_color="#ffffff",
-            fg_color="#161616",
-            corner_radius=14,
-            height=30,
-            width=155,
-            font=ctk.CTkFont(size=13, weight="bold"),
-        )
-        self.status_badge.pack(side="right")
-
-        navbar = ctk.CTkFrame(
-            self,
-            fg_color=NAV_BG,
-            corner_radius=12,
-            border_width=1,
-            border_color=CARD_BORDER,
-            height=48,
-        )
-        navbar.pack(fill="x", padx=20, pady=(2, 8))
-
-        nav_items = [
-            ("train", "Model Eğitimi"),
-            ("test", "Video Testi & Negatif"),
-            ("live", "Canlı Önizleme"),
-        ]
-        for key, label in nav_items:
+        for key, label in (
+            ("train", "Eğitim"),
+            ("test", "Test & Negatif"),
+            ("live", "Önizleme"),
+            ("chart", "Grafikler"),
+            ("log", "Konsol"),
+        ):
             btn = ctk.CTkButton(
-                navbar,
-                text=label,
-                height=34,
-                corner_radius=8,
-                font=ctk.CTkFont(size=13, weight="bold"),
-                fg_color=NAV_IDLE_BG,
-                hover_color="#2f2f2f",
-                text_color=NAV_IDLE_FG,
-                command=lambda k=key: self.show_tab(k),
+                side, text=label, height=38, anchor="w", font=self._font(14),
+                fg_color="transparent", command=lambda k=key: self.show_tab(k),
             )
-            btn.pack(side="left", fill="x", expand=True, padx=6, pady=6)
+            btn.pack(fill="x", padx=12, pady=2)
             self.nav_buttons[key] = btn
 
-        self.content_area = ctk.CTkFrame(self, fg_color="transparent")
-        self.content_area.pack(fill="both", expand=True, padx=20, pady=(0, 12))
+        # alttan yukari: durdur, durum, sistem bilgisi
+        self.stop_btn = ctk.CTkButton(
+            side, text="■  Durdur", height=36, state="disabled",
+            font=self._font(13, True), command=self.stop_training,
+        )
+        self.stop_btn.pack(side="bottom", fill="x", padx=12, pady=(8, 16))
+        self.status_badge = ctk.CTkLabel(
+            side, text="● Hazır", text_color=OK_COLOR, anchor="w", font=self._font(13, True)
+        )
+        self.status_badge.pack(side="bottom", fill="x", padx=20)
 
-        for key in ("train", "test", "live"):
+        self.sync_btn = ctk.CTkButton(
+            side, text="GitHub'a Gönder", height=36, font=self._font(13, True),
+            command=self.sync_to_github,
+        )
+        self.sync_note_entry = ctk.CTkEntry(side, placeholder_text="Commit notu (isteğe bağlı)")
+        sysbox = ctk.CTkFrame(side, fg_color=FIELD_COLOR)
+        sysbox.pack(side="bottom", fill="x", padx=12, pady=(0, 12))
+        self.sync_btn.pack(side="bottom", fill="x", padx=12, pady=(0, 12))
+        self.sync_note_entry.pack(side="bottom", fill="x", padx=12, pady=(0, 6))
+        sysbox.grid_columnconfigure(1, weight=1)
+        self.sys_labels: dict[str, ctk.CTkLabel] = {}
+        for row, (key, text) in enumerate(
+            (("temp", "Sıcaklık"), ("util", "GPU"), ("vram", "VRAM"), ("ram", "RAM"))
+        ):
+            pady = (8 if row == 0 else 0, 8 if row == 3 else 0)
+            ctk.CTkLabel(
+                sysbox, text=text, text_color=MUTED_TEXT, font=self._font(12), height=22
+            ).grid(row=row, column=0, padx=(10, 6), pady=pady, sticky="nw")
+            value = ctk.CTkLabel(
+                sysbox, text="...", font=self._font(12), height=22, justify="right"
+            )
+            value.grid(row=row, column=1, padx=(0, 10), pady=pady, sticky="e")
+            self.sys_labels[key] = value
+
+        self.content_area = ctk.CTkFrame(self, fg_color="transparent")
+        self.content_area.grid(row=0, column=1, sticky="nsew", padx=(20, 14), pady=14)
+
+        for key in ("train", "test", "live", "chart", "log"):
             self.tabs[key] = ctk.CTkFrame(self.content_area, fg_color="transparent")
 
+        self._build_log_tab(self.tabs["log"])
         self._build_train_tab(self.tabs["train"])
         self._build_test_tab(self.tabs["test"])
         self._build_live_tab(self.tabs["live"])
+        self._build_chart_tab(self.tabs["chart"])
 
+        self._start_sys_monitor()
+        self._load_settings()
         self.show_tab("train")
         self.update_preview()
         self._update_model_info()
+        self._update_mode_hint()
         self.protocol("WM_DELETE_WINDOW", self.on_close)
+
+    def _start_sys_monitor(self) -> None:
+        self._sys_data: Optional[tuple] = None
+        self._sys_stop = threading.Event()
+
+        def worker() -> None:
+            while not self._sys_stop.is_set():
+                self._sys_data = (_read_gpu(), _read_ram())
+                self._sys_stop.wait(2.0)
+
+        threading.Thread(target=worker, daemon=True).start()
+        self._refresh_sys_bar()
+
+    def _refresh_sys_bar(self) -> None:
+        if self._sys_data is not None:
+            gpus, ram = self._sys_data
+            labels = self.sys_labels
+            if gpus:
+                hottest = max(g[0] for g in gpus)
+                color = ERR_COLOR if hottest >= 85 else WARN_COLOR if hottest >= 75 else TEXT_COLOR
+                multi = len(gpus) > 1
+
+                def join(fmt: Callable) -> str:
+                    return "\n".join((f"#{g[4]}  " if multi else "") + fmt(g) for g in gpus)
+
+                def vram(g: tuple) -> str:
+                    try:
+                        return f"{float(g[2]) / 1024:.1f} / {float(g[3]) / 1024:.1f} GB"
+                    except ValueError:
+                        return "-"
+
+                labels["temp"].configure(text=join(lambda g: f"{g[0]} °C"), text_color=color)
+                labels["util"].configure(text=join(lambda g: f"%{g[1]}"))
+                labels["vram"].configure(text=join(vram))
+            else:
+                labels["temp"].configure(text="okunamadı", text_color=MUTED_TEXT)
+                labels["util"].configure(text="-")
+                labels["vram"].configure(text="-")
+            if ram:
+                labels["ram"].configure(text=f"{ram[0]:.1f} / {ram[1]:.1f} GB")
+            else:
+                labels["ram"].configure(text="okunamadı")
+        self.after(1000, self._refresh_sys_bar)
+
+    def _load_settings(self) -> None:
+        try:
+            with open(SETTINGS_PATH, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return
+        if not isinstance(data, dict):
+            return
+        for key in SETTING_FIELDS:
+            field = getattr(self, key, None)
+            if field is None or key not in data:
+                continue
+            try:
+                if isinstance(field, ctk.CTkEntry):
+                    # bos birakilan kutuda placeholder yazisi korunur
+                    if data[key]:
+                        field.delete(0, tk.END)
+                        field.insert(0, data[key])
+                else:
+                    field.set(data[key])
+            except (tk.TclError, TypeError, ValueError):
+                pass
+
+    def _save_settings(self) -> None:
+        try:
+            data = {
+                key: getattr(self, key).get()
+                for key in SETTING_FIELDS
+                if hasattr(self, key)
+            }
+            with open(SETTINGS_PATH, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+        except (OSError, tk.TclError) as exc:
+            print(f"Ayarlar kaydedilemedi: {exc}")
+
+    def resume_training(self) -> None:
+        if self._busy_warning():
+            return
+        initial = None
+        if self.last_run_dir:
+            initial = os.path.join(self.last_run_dir, "weights")
+        path = filedialog.askopenfilename(
+            title="Yarım Kalan Eğitimin last.pt Dosyasını Seç",
+            initialdir=initial if initial and os.path.isdir(initial) else None,
+            filetypes=[("PyTorch Modeli", "*.pt")],
+        )
+        if not path:
+            return
+        # Diger ayarlar checkpoint'ten okunur
+        cmd = [
+            sys.executable,
+            "-c",
+            "from ultralytics.cfg import entrypoint; entrypoint()",
+            "detect",
+            "train",
+            "resume=True",
+            f"model={path}",
+        ]
+        self._launch_training(cmd, "Eğitime devam ediliyor")
+
+    def run_dataset_check(self) -> None:
+        path = self.data_entry.get().strip()
+        if not path or not os.path.isfile(path):
+            messagebox.showwarning("Eksik Dosya", "Lütfen geçerli bir data.yaml dosyası seç.")
+            return
+        self.check_btn.configure(state="disabled", text="Kontrol ediliyor...")
+        self.append_log("\nVeri seti kontrol ediliyor...\n")
+
+        def done(report: str) -> None:
+            self.append_log(report)
+            win = ctk.CTkToplevel(self)
+            win.title("Veri Seti Kontrol Raporu")
+            win.geometry("760x520")
+            box = ctk.CTkTextbox(win, wrap="word")
+            box.pack(fill="both", expand=True, padx=10, pady=10)
+            box.insert("1.0", report)
+            box.configure(state="disabled")
+            # Windows'ta pencere ana pencerenin arkasinda kalmasin
+            win.after(250, win.lift)
+            self.check_btn.configure(state="normal", text="✓ Veri Kontrol")
+
+        def worker() -> None:
+            try:
+                report = check_dataset(path)
+            except Exception as exc:
+                report = f"✖ Veri seti kontrol edilemedi: {exc}\n"
+            self.after(0, done, report)
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def show_tab(self, key: str) -> None:
         self.active_tab = key
@@ -344,10 +700,12 @@ class YoloTrainerApp(ctk.CTk):
             else:
                 frame.pack_forget()
         for name, btn in self.nav_buttons.items():
-            if name == key:
-                btn.configure(fg_color=NAV_ACTIVE_BG, text_color=NAV_ACTIVE_FG, hover_color="#e0e0e0")
-            else:
-                btn.configure(fg_color=NAV_IDLE_BG, text_color=NAV_IDLE_FG, hover_color="#2f2f2f")
+            active = name == key
+            btn.configure(
+                fg_color=SOFT_COLOR if active else "transparent",
+                text_color=ACCENT if active else MUTED_TEXT,
+                font=self._font(14, active),
+            )
 
     def _load_logo(self) -> Optional[ctk.CTkImage]:
         try:
@@ -360,509 +718,433 @@ class YoloTrainerApp(ctk.CTk):
             if os.path.isfile(path):
                 try:
                     img = Image.open(path).convert("RGB")
-                    h = 52
-                    w = max(1, int(img.width * h / img.height))
+                    w = min(180, max(1, int(img.width * 48 / img.height)))
+                    h = max(1, int(img.height * w / img.width))
                     return ctk.CTkImage(light_image=img, dark_image=img, size=(w, h))
                 except Exception:
                     return None
         return None
 
-    def _card(self, parent: ctk.CTkFrame) -> ctk.CTkFrame:
-        return ctk.CTkFrame(
-            parent,
-            fg_color=CARD_COLOR,
-            corner_radius=14,
-            border_width=1,
-            border_color=CARD_BORDER,
+    @staticmethod
+    def _font(size: int = 13, bold: bool = False) -> ctk.CTkFont:
+        return ctk.CTkFont(size=size, weight="bold" if bold else "normal")
+
+    def _card(self, parent: ctk.CTkFrame, title: str = "") -> ctk.CTkFrame:
+        """Cerceveli kart; icerik donen ic cerceveye yerlestirilir."""
+        card = ctk.CTkFrame(parent, border_width=1)
+        card.pack(fill="x", pady=(0, 12))
+        if title:
+            ctk.CTkLabel(card, text=title, font=self._font(14, True), height=20).pack(
+                anchor="w", padx=16, pady=(14, 0)
+            )
+        body = ctk.CTkFrame(card, fg_color="transparent")
+        body.pack(fill="both", expand=True, padx=16, pady=12)
+        return body
+
+    def _page_title(self, parent: ctk.CTkFrame, title: str, subtitle: str) -> None:
+        ctk.CTkLabel(parent, text=title, font=self._font(24, True), height=30).pack(anchor="w")
+        ctk.CTkLabel(
+            parent, text=subtitle, text_color=MUTED_TEXT, font=self._font(13), height=18
+        ).pack(anchor="w", pady=(0, 12))
+
+    def _scroll_page(self, parent: ctk.CTkFrame) -> ctk.CTkScrollableFrame:
+        page = ctk.CTkScrollableFrame(parent, fg_color="transparent")
+        page.pack(fill="both", expand=True)
+        return page
+
+    def _collapsible(self, parent: ctk.CTkFrame, title: str) -> ctk.CTkFrame:
+        """Tiklayinca acilan bolum; nadiren degisen ayarlar icin."""
+        wrap = ctk.CTkFrame(parent, fg_color="transparent")
+        body = ctk.CTkFrame(wrap, fg_color="transparent")
+
+        def toggle() -> None:
+            if body.winfo_manager():
+                body.pack_forget()
+                button.configure(text="▸  " + title)
+            else:
+                body.pack(fill="x", pady=(6, 0))
+                button.configure(text="▾  " + title)
+
+        button = ctk.CTkButton(
+            wrap, text="▸  " + title, command=toggle, fg_color="transparent",
+            text_color=MUTED_TEXT, anchor="w", width=10, height=26,
+        )
+        button.pack(anchor="w")
+        body.wrap = wrap  # type: ignore[attr-defined]
+        return body
+
+    def _primary_button(self, parent: ctk.CTkFrame, text: str, command: Callable) -> ctk.CTkButton:
+        return ctk.CTkButton(
+            parent, text=text, command=command, height=40, font=self._font(14, True),
+            fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color=ACCENT_TEXT,
         )
 
-    def _section_title(self, parent: ctk.CTkFrame, text: str, color: str = "#ffffff") -> None:
-        ctk.CTkLabel(
-            parent,
-            text="▍ " + text,
-            text_color=color,
-            font=ctk.CTkFont(size=14, weight="bold"),
-            anchor="w",
-        ).grid(row=0, column=0, columnspan=4, padx=14, pady=(12, 4), sticky="w")
+    def _path_row(
+        self, parent: ctk.CTkFrame, row: int, label: str, widget: ctk.CTkBaseClass,
+        buttons: list[tuple[str, Callable]],
+    ) -> None:
+        ctk.CTkLabel(parent, text=label, anchor="w", width=110, text_color=MUTED_TEXT).grid(
+            row=row, column=0, padx=(0, 8), pady=4, sticky="w"
+        )
+        widget.grid(row=row, column=1, pady=4, sticky="ew")
+        box = ctk.CTkFrame(parent, fg_color="transparent")
+        box.grid(row=row, column=2, padx=(8, 0), pady=4, sticky="w")
+        for text, command in buttons:
+            ctk.CTkButton(box, text=text, width=64, command=command).pack(side="left", padx=(0, 4))
+
+    def _update_mode_hint(self, *_args: object) -> None:
+        if self.neg_mode_var.get() == self.MODE_PURE:
+            text = "Videoda hiç İHA olmamalı: her tespit boş etiketle negatif olarak kaydedilir."
+        else:
+            text = "Kareler adaylar/ klasörüne etiketsiz kaydedilir; previews/ üzerinden elle ayıkla."
+        self.mode_hint.configure(text=text)
+
+
+    def _build_chart_tab(self, parent: ctk.CTkFrame) -> None:
+        self.history: dict[int, dict[str, float]] = {}
+        self.charts: list[tuple[tk.Canvas, str, list[tuple[str, str, str]]]] = []
+        self._page_title(parent, "Grafikler", "Loss ve doğruluk değerleri, epoch bazında")
+        top = ctk.CTkFrame(parent, fg_color="transparent")
+        top.pack(fill="x", pady=(0, 8))
+        ctk.CTkButton(top, text="results.csv aç", command=self.open_old_results).pack(side="left")
+        self.chart_source = ctk.CTkLabel(
+            top, text="Gösterilen: bu oturumdaki eğitim", text_color=MUTED_TEXT
+        )
+        self.chart_source.pack(side="left", padx=12)
+        for title, series in (
+            ("Loss", [("box", "box_loss", "#4ea1ff"), ("cls", "cls_loss", "#ffb347"),
+                      ("dfl", "dfl_loss", "#7ddc7d")]),
+            ("Doğruluk", [("map50", "mAP50", "#ff6b9d"), ("map", "mAP50-95", "#c59bff")]),
+        ):
+            card = ctk.CTkFrame(parent, border_width=1)
+            card.pack(fill="both", expand=True, pady=(0, 10))
+            canvas = tk.Canvas(card, bg=CARD_COLOR, highlightthickness=0, height=150)
+            canvas.pack(fill="both", expand=True, padx=10, pady=10)
+            canvas.bind("<Configure>", lambda _e: self._draw_charts())
+            self.charts.append((canvas, title, series))
+
+    def open_old_results(self) -> None:
+        if self.current_task == "train":
+            messagebox.showwarning(
+                "Eğitim Sürüyor", "Eski grafikleri eğitim bitince veya durunca açabilirsin."
+            )
+            return
+        path = filedialog.askopenfilename(
+            title="Eski eğitimin results.csv dosyasını seç",
+            filetypes=[("Eğitim Sonuçları", "*.csv")],
+        )
+        if not path:
+            return
+        try:
+            history = read_results_csv(path)
+        except (OSError, UnicodeDecodeError) as exc:
+            messagebox.showerror("Okunamadı", f"Dosya okunamadı:\n{exc}")
+            return
+        if not history:
+            messagebox.showerror("Veri Yok", "Bu dosyada eğitim sonucu bulunamadı.")
+            return
+        self.history = history
+        run = os.path.basename(os.path.dirname(os.path.abspath(path)))
+        best = max((e.get("map50", 0.0), ep) for ep, e in history.items())
+        self.chart_source.configure(
+            text=f"Gösterilen: {run}   |   en iyi mAP50: {best[0]:.3f} (epoch {best[1]})"
+        )
+        self._draw_charts()
+
+    def _draw_charts(self) -> None:
+        for canvas, title, series in self.charts:
+            canvas.delete("all")
+            w, h = canvas.winfo_width(), canvas.winfo_height()
+            left, right, top, bottom = 55, 15, 30, 25
+            canvas.create_text(8, 10, text=title, fill=TEXT_COLOR, anchor="w",
+                               font=(UI_FONT or "TkDefaultFont", 11, "bold"))
+            values = [e[k] for e in self.history.values() for k, _, _ in series if k in e]
+            if not values:
+                canvas.create_text(w / 2, h / 2, fill=MUTED_TEXT,
+                                   text="İlk epoch bitince grafik burada görünecek")
+                continue
+            x_min, x_max = min(self.history), max(self.history)
+            y_max = max(values) * 1.05 or 1.0
+
+            def px(epoch: int) -> float:
+                return left + (w - left - right) * (epoch - x_min) / max(1, x_max - x_min)
+
+            def py(v: float) -> float:
+                return h - bottom - (h - top - bottom) * v / y_max
+
+            for i in range(5):
+                v = y_max * i / 4
+                canvas.create_line(left, py(v), w - right, py(v), fill=CARD_BORDER)
+                canvas.create_text(left - 6, py(v), text=f"{v:.2f}", fill=MUTED_TEXT, anchor="e")
+            for epoch in sorted({x_min, (x_min + x_max) // 2, x_max}):
+                canvas.create_text(px(epoch), h - 10, text=str(epoch), fill=MUTED_TEXT)
+
+            legend_x = 110
+            for key, label, color in series:
+                points = [(px(ep), py(e[key])) for ep, e in sorted(self.history.items()) if key in e]
+                last = next((e[key] for _, e in sorted(self.history.items(), reverse=True) if key in e), None)
+                text = label if last is None else f"{label}: {last:.3f}"
+                item = canvas.create_text(legend_x, 10, text="● " + text, fill=color, anchor="w")
+                legend_x = canvas.bbox(item)[2] + 18
+                if len(points) > 1:
+                    canvas.create_line(*[c for pt in points for c in pt], fill=color, width=2)
+                if points:
+                    x, y = points[-1]
+                    canvas.create_oval(x - 3, y - 3, x + 3, y + 3, fill=color, outline=color)
 
     def _build_train_tab(self, parent: ctk.CTkFrame) -> None:
-        train_frame = self._card(parent)
-        train_frame.pack(fill="x", pady=(0, 8))
-        train_frame.columnconfigure(1, weight=1)
-        self._section_title(train_frame, "EĞİTİM AYARLARI  (data.yaml + temel model)")
+        page = self._scroll_page(parent)
+        self._page_title(page, "Eğitim", "Veri setini ve modeli seç, başlat")
 
-        ctk.CTkLabel(train_frame, text="data.yaml:", width=130, anchor="w").grid(
-            row=1, column=0, padx=(14, 6), pady=5, sticky="w"
-        )
-        self.data_entry = ctk.CTkEntry(
-            train_frame, placeholder_text="data.yaml dosyasını seç..."
-        )
-        self.data_entry.grid(row=1, column=1, padx=6, pady=5, sticky="ew")
-        ctk.CTkButton(
-            train_frame, text="Gözat", width=95, command=self.browse_data
-        ).grid(row=1, column=2, padx=(6, 14), pady=5)
-
-        ctk.CTkLabel(train_frame, text="Eğitim Modeli:", width=130, anchor="w").grid(
-            row=2, column=0, padx=(14, 6), pady=5, sticky="w"
-        )
+        card = self._card(page)
+        card.grid_columnconfigure(1, weight=1)
+        self.data_entry = ctk.CTkEntry(card, placeholder_text="data.yaml dosyasını seç...")
+        self._path_row(card, 0, "Veri seti", self.data_entry, [("Gözat", self.browse_data)])
         self.model_var = ctk.StringVar(value="yolo11s.pt")
-        self.model_combo = ctk.CTkComboBox(
-            train_frame, variable=self.model_var, values=STOCK_MODELS
-        )
-        self.model_combo.grid(row=2, column=1, padx=6, pady=5, sticky="ew")
-        ctk.CTkButton(
-            train_frame, text="Seç (.pt)", width=95, command=self.browse_model
-        ).grid(row=2, column=2, padx=(6, 14), pady=5)
+        self.model_combo = ctk.CTkComboBox(card, variable=self.model_var, values=STOCK_MODELS)
+        self._path_row(card, 1, "Temel model", self.model_combo, [("Gözat", self.browse_model)])
 
-        params = ctk.CTkFrame(train_frame, fg_color="transparent")
-        params.grid(row=3, column=0, columnspan=3, padx=0, pady=(2, 0), sticky="ew")
-
-        self.name_entry = self._add_param(params, 0, 0, "Koşu Adı:", "KADRONE_S_768")
+        basic = ctk.CTkFrame(card, fg_color="transparent")
+        basic.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(10, 4))
+        for col in range(3):
+            basic.grid_columnconfigure(col, weight=1, uniform="basic")
         self.imgsz_var = ctk.StringVar(value="768")
-        ctk.CTkLabel(params, text="imgsz:", anchor="w").grid(
-            row=0, column=2, padx=(16, 4), pady=6, sticky="w"
-        )
+        for col, text in enumerate(("Görüntü boyutu (imgsz)", "Epoch", "Batch")):
+            ctk.CTkLabel(basic, text=text, text_color=MUTED_TEXT, font=self._font(12)).grid(
+                row=0, column=col, sticky="w", padx=(0, 8)
+            )
         ctk.CTkComboBox(
-            params,
-            variable=self.imgsz_var,
+            basic, variable=self.imgsz_var,
             values=["640", "768", "832", "960", "1024", "1280"],
-            width=110,
-        ).grid(row=0, column=3, padx=4, pady=6, sticky="w")
-        self.epochs_entry = self._add_param(params, 0, 4, "Epochs:", "100", width=90)
+        ).grid(row=1, column=0, sticky="ew", padx=(0, 8))
+        self.epochs_entry = ctk.CTkEntry(basic)
+        self.epochs_entry.insert(0, "100")
+        self.epochs_entry.grid(row=1, column=1, sticky="ew", padx=(0, 8))
+        self.batch_entry = ctk.CTkEntry(basic)
+        self.batch_entry.insert(0, "16")
+        self.batch_entry.grid(row=1, column=2, sticky="ew")
 
-        self.batch_entry = self._add_param(params, 1, 0, "Batch:", "16")
-        self.patience_entry = self._add_param(params, 1, 2, "Patience:", "20", width=110)
-        self.mosaic_entry = self._add_param(params, 1, 4, "close_mosaic:", "10", width=90)
-
-        self.device_entry = self._add_param(params, 2, 0, "Device:", "0")
-        self.workers_entry = self._add_param(params, 2, 2, "Workers:", "4", width=110)
+        adv = self._collapsible(card, "Gelişmiş ayarlar")
+        adv.wrap.grid(row=3, column=0, columnspan=3, sticky="ew", pady=(4, 0))
+        params = ctk.CTkFrame(adv, fg_color="transparent")
+        params.pack(fill="x")
+        self.name_entry = self._add_param(params, 0, 0, "Koşu adı", "KADRONE_S_768")
+        self.patience_entry = self._add_param(params, 0, 2, "Patience", "20")
+        self.mosaic_entry = self._add_param(params, 1, 0, "close_mosaic", "10")
+        self.device_entry = self._add_param(params, 1, 2, "Device", "0")
+        self.workers_entry = self._add_param(params, 2, 0, "Workers", "4")
         self.cache_var = ctk.BooleanVar(value=False)
         ctk.CTkCheckBox(params, text="cache=ram", variable=self.cache_var).grid(
-            row=2, column=4, columnspan=2, padx=(16, 4), pady=6, sticky="w"
+            row=2, column=2, columnspan=2, padx=(16, 0), pady=4, sticky="w"
         )
-
-        cmd_row = ctk.CTkFrame(train_frame, fg_color="transparent")
-        cmd_row.grid(row=4, column=0, columnspan=3, padx=10, pady=(2, 4), sticky="ew")
-        ctk.CTkButton(
-            cmd_row,
-            text="Komutu Önizle",
-            width=120,
-            fg_color="#262626",
-            hover_color="#3d3d3d",
-            command=self.update_preview,
-        ).pack(side="left", padx=(4, 8))
-        self.cmd_label = ctk.CTkEntry(cmd_row)
-        self.cmd_label.pack(side="left", fill="x", expand=True, padx=(0, 4))
-
-        btn_row = ctk.CTkFrame(train_frame, fg_color="transparent")
-        btn_row.grid(row=5, column=0, columnspan=3, padx=10, pady=(2, 12), sticky="ew")
-        self.start_btn = ctk.CTkButton(
-            btn_row,
-            text="▶ Eğitimi Başlat",
-            height=38,
-            font=ctk.CTkFont(size=14, weight="bold"),
-            fg_color="#f5f5f5",
-            hover_color="#d4d4d4",
-            text_color="#000000",
-            corner_radius=10,
-            command=self.start_training,
+        cmd_row = ctk.CTkFrame(adv, fg_color="transparent")
+        cmd_row.pack(fill="x", pady=(6, 0))
+        ctk.CTkButton(cmd_row, text="Komutu önizle", command=self.update_preview).pack(
+            side="left", padx=(0, 8)
         )
-        self.start_btn.pack(side="left", fill="x", expand=True, padx=(4, 6))
+        self.cmd_label = ctk.CTkEntry(cmd_row, font=ctk.CTkFont(family=MONO_FONT, size=11))
+        self.cmd_label.pack(side="left", fill="x", expand=True)
+
+        actions = ctk.CTkFrame(page, fg_color="transparent")
+        actions.pack(fill="x", pady=(0, 12))
+        self.start_btn = self._primary_button(actions, "▶  Eğitimi başlat", self.start_training)
+        self.start_btn.pack(side="left", fill="x", expand=True)
+        self.resume_btn = ctk.CTkButton(
+            actions, text="Devam et", height=40, width=100, command=self.resume_training
+        )
+        self.check_btn = ctk.CTkButton(
+            actions, text="✓ Veri Kontrol", height=40, width=120, command=self.run_dataset_check
+        )
         self.open_runs_btn = ctk.CTkButton(
-            btn_row,
-            text="runs Klasörünü Aç",
-            height=38,
-            width=160,
-            fg_color="#2b2b2b",
-            hover_color="#444444",
-            command=self.open_runs_folder,
+            actions, text="runs klasörü", height=40, width=110, command=self.open_runs_folder
         )
-        self.open_runs_btn.pack(side="left", padx=(6, 4))
+        for button in (self.resume_btn, self.check_btn, self.open_runs_btn):
+            button.pack(side="left", padx=(8, 0))
 
-        metrics_frame = self._card(parent)
-        metrics_frame.pack(fill="x", pady=(0, 8))
-
-        top_m = ctk.CTkFrame(metrics_frame, fg_color="transparent")
-        top_m.pack(fill="x", padx=12, pady=(8, 4))
-
-        self.epoch_label = ctk.CTkLabel(
-            top_m,
-            text="Epoch: 0 / 100",
-            font=ctk.CTkFont(size=14, weight="bold"),
-        )
+        metrics = self._card(page)
+        top = ctk.CTkFrame(metrics, fg_color="transparent")
+        top.pack(fill="x", pady=(0, 6))
+        self.epoch_label = ctk.CTkLabel(top, text="Epoch: 0 / 100", font=self._font(14, True))
         self.epoch_label.pack(side="left")
-
-        self.metric_summary = ctk.CTkLabel(
-            top_m,
-            text="box_loss: -   |   cls_loss: -   |   dfl_loss: -   |   mAP50: -",
-            font=ctk.CTkFont(family="Consolas", size=12),
-            text_color="#d0d0d0",
-        )
-        self.metric_summary.pack(side="right")
-
-        self.progress_bar = ctk.CTkProgressBar(metrics_frame, height=10)
-        self.progress_bar.pack(fill="x", padx=12, pady=(0, 8))
+        self.progress_bar = ctk.CTkProgressBar(metrics, height=6)
+        self.progress_bar.pack(fill="x", pady=(0, 6))
         self.progress_bar.set(0.0)
+        self.metric_summary = ctk.CTkLabel(
+            metrics, text="box_loss: -   |   cls_loss: -   |   dfl_loss: -   |   mAP50: -",
+            font=ctk.CTkFont(family=MONO_FONT, size=12), text_color=MUTED_TEXT,
+        )
+        self.metric_summary.pack(anchor="w", pady=(0, 8))
 
+        scale = self._get_window_scaling()
         style = ttk.Style()
         style.theme_use("clam")
         style.configure(
-            "Dark.Treeview",
-            background="#0a0a0a",
-            foreground="#e5e7eb",
-            fieldbackground="#0a0a0a",
-            rowheight=26,
-            borderwidth=0,
+            "Dark.Treeview", background=CARD_COLOR, foreground=TEXT_COLOR,
+            fieldbackground=CARD_COLOR, rowheight=int(26 * scale), borderwidth=0,
         )
+        style.layout("Dark.Treeview", [("Dark.Treeview.treearea", {"sticky": "nswe"})])
         style.configure(
-            "Dark.Treeview.Heading",
-            background="#1c1c1c",
-            foreground="#f9fafb",
-            relief="flat",
-            padding=(0, 5),
+            "Dark.Treeview.Heading", background=CARD_COLOR, foreground=MUTED_TEXT,
+            relief="flat", borderwidth=0, padding=(0, 5),
         )
-        style.map("Dark.Treeview", background=[("selected", "#444444")])
+        style.map("Dark.Treeview.Heading", background=[("active", SOFT_COLOR)])
+        style.map("Dark.Treeview", background=[("selected", SOFT_HOVER)])
 
-        columns = ("epoch", "box", "cls", "dfl", "precision", "recall", "map50", "map50_95")
-        self.epoch_tree = ttk.Treeview(
-            metrics_frame,
-            columns=columns,
-            show="headings",
-            height=5,
-            style="Dark.Treeview",
-        )
         headings = {
-            "epoch": "Epoch",
-            "box": "box_loss",
-            "cls": "cls_loss",
-            "dfl": "dfl_loss",
-            "precision": "Precision",
-            "recall": "Recall",
-            "map50": "mAP50",
+            "epoch": "Epoch", "box": "box_loss", "cls": "cls_loss", "dfl": "dfl_loss",
+            "precision": "Precision", "recall": "Recall", "map50": "mAP50",
             "map50_95": "mAP50-95",
         }
+        self.epoch_tree = ttk.Treeview(
+            metrics, columns=tuple(headings), show="headings", height=6, style="Dark.Treeview"
+        )
         for col, text in headings.items():
             self.epoch_tree.heading(col, text=text)
-            self.epoch_tree.column(col, width=95, anchor="center")
-        self.epoch_tree.tag_configure("odd", background="#0f0f0f")
-        self.epoch_tree.tag_configure("even", background="#0a0a0a")
-        self.epoch_tree.pack(fill="x", padx=12, pady=(0, 10))
+            self.epoch_tree.column(col, width=70, minwidth=55, anchor="center")
+        self.epoch_tree.tag_configure("odd", background="#1b1f27")
+        self.epoch_tree.tag_configure("even", background=CARD_COLOR)
+        self.epoch_tree.pack(fill="x")
 
-        log_header = ctk.CTkFrame(parent, fg_color="transparent")
-        log_header.pack(fill="x", pady=(2, 2))
-        ctk.CTkLabel(
-            log_header,
-            text="Canlı Konsol Çıktısı",
-            font=ctk.CTkFont(size=13, weight="bold"),
-        ).pack(side="left")
-        ctk.CTkButton(
-            log_header,
-            text="Temizle",
-            width=70,
-            height=24,
-            fg_color="#262626",
-            command=self.clear_log,
-        ).pack(side="right")
-
+    def _build_log_tab(self, parent: ctk.CTkFrame) -> None:
+        self._page_title(parent, "Konsol", "Çalışan işlemin canlı çıktısı")
+        ctk.CTkButton(parent, text="Temizle", width=80, command=self.clear_log).pack(
+            anchor="e", pady=(0, 8)
+        )
         self.log_box = ctk.CTkTextbox(
-            parent,
-            font=ctk.CTkFont(family="Consolas", size=12),
-            fg_color="#050505",
-            text_color="#d4d4d4",
-            corner_radius=12,
-            border_width=1,
-            border_color=CARD_BORDER,
+            parent, font=ctk.CTkFont(family=MONO_FONT, size=12), border_width=1
         )
         self.log_box.pack(fill="both", expand=True)
 
     def _build_test_tab(self, parent: ctk.CTkFrame) -> None:
-        tf = self._card(parent)
-        tf.pack(fill="x", pady=(0, 10))
-        tf.columnconfigure(1, weight=1)
-        self._section_title(
-            tf, "VİDEO TESTİ & NEGATİF TOPLAMA  (eğitilmiş best.pt + video)", "#cfcfcf"
-        )
+        page = self._scroll_page(parent)
+        self._page_title(page, "Test & Negatif", "Eğitilmiş modeli videoda dene, yanlış alarmları topla")
 
-        ctk.CTkLabel(
-            tf, text="Video Modeli (best.pt):", width=155, anchor="w", text_color="#cfcfcf"
-        ).grid(row=1, column=0, padx=(14, 6), pady=(6, 0), sticky="w")
+        src = self._card(page)
+        src.grid_columnconfigure(1, weight=1)
         self.video_model_var = ctk.StringVar(value="")
-        ctk.CTkEntry(
-            tf,
-            textvariable=self.video_model_var,
-            placeholder_text="Eğitimden çıkan best.pt dosyasını seç (zorunlu)...",
-        ).grid(row=1, column=1, padx=6, pady=(6, 0), sticky="ew")
-        mbtns = ctk.CTkFrame(tf, fg_color="transparent")
-        mbtns.grid(row=1, column=2, columnspan=2, padx=(6, 14), pady=(6, 0), sticky="e")
-        ctk.CTkButton(
-            mbtns,
-            text="Model Seç",
-            width=85,
-            fg_color="#f5f5f5",
-            hover_color="#d4d4d4",
-            text_color="#000000",
-            command=self.browse_video_model,
-        ).pack(side="left", padx=(0, 4))
-        ctk.CTkButton(
-            mbtns,
-            text="Son Eğitim best.pt",
-            width=130,
-            fg_color="#262626",
-            hover_color="#3d3d3d",
-            command=self.use_last_best,
-        ).pack(side="left", padx=(0, 4))
-        ctk.CTkButton(
-            mbtns,
-            text="Temizle",
-            width=60,
-            fg_color="#262626",
-            hover_color="#3d3d3d",
-            command=self.clear_video_model,
-        ).pack(side="left")
-
+        self._path_row(
+            src, 0, "Model (best.pt)",
+            ctk.CTkEntry(src, textvariable=self.video_model_var),
+            [("Seç", self.browse_video_model), ("Son eğitim", self.use_last_best),
+             ("✕", self.clear_video_model)],
+        )
         self.video_model_info = ctk.CTkLabel(
-            tf, text="", anchor="w", font=ctk.CTkFont(size=12)
+            src, text="", anchor="w", justify="left", wraplength=520, font=self._font(12)
         )
-        self.video_model_info.grid(
-            row=2, column=1, columnspan=3, padx=8, pady=(2, 6), sticky="w"
-        )
+        self.video_model_info.grid(row=1, column=1, columnspan=2, sticky="w")
         self.video_model_var.trace_add("write", self._update_model_info)
-
-        ctk.CTkLabel(tf, text="Giriş Videosu:", width=155, anchor="w").grid(
-            row=3, column=0, padx=(14, 6), pady=6, sticky="w"
-        )
         self.test_video_var = ctk.StringVar()
-        ctk.CTkEntry(
-            tf,
-            textvariable=self.test_video_var,
-            placeholder_text="Test edilecek videoyu seç...",
-        ).grid(row=3, column=1, padx=6, pady=6, sticky="ew")
-        ctk.CTkButton(
-            tf, text="Video Seç", width=95, command=self.browse_test_video
-        ).grid(row=3, column=2, padx=(6, 14), pady=6, sticky="e")
-
-        ctk.CTkLabel(tf, text="Test Çıktı Klasörü:", width=155, anchor="w").grid(
-            row=4, column=0, padx=(14, 6), pady=6, sticky="w"
-        )
-        self.test_out_dir_var = ctk.StringVar(
-            value=os.path.join(os.getcwd(), "test_ciktilari")
-        )
-        ctk.CTkEntry(tf, textvariable=self.test_out_dir_var).grid(
-            row=4, column=1, padx=6, pady=6, sticky="ew"
-        )
-        ctk.CTkButton(
-            tf, text="Klasör Seç", width=95, command=self.browse_test_out_dir
-        ).grid(row=4, column=2, padx=(6, 14), pady=6, sticky="e")
-
-        ctk.CTkLabel(tf, text="Negatif Klasörü:", width=155, anchor="w").grid(
-            row=5, column=0, padx=(14, 6), pady=6, sticky="w"
-        )
-        self.neg_out_dir_var = ctk.StringVar(
-            value=os.path.join(os.getcwd(), "hard_negatives")
-        )
-        ctk.CTkEntry(tf, textvariable=self.neg_out_dir_var).grid(
-            row=5, column=1, padx=6, pady=6, sticky="ew"
-        )
-        nbtns = ctk.CTkFrame(tf, fg_color="transparent")
-        nbtns.grid(row=5, column=2, columnspan=2, padx=(6, 14), pady=6, sticky="e")
-        ctk.CTkButton(
-            nbtns, text="Klasör Seç", width=95, command=self.browse_neg_out_dir
-        ).pack(side="left", padx=(0, 4))
-        ctk.CTkButton(
-            nbtns,
-            text="Aç",
-            width=55,
-            fg_color="#262626",
-            hover_color="#3d3d3d",
-            command=self.open_neg_folder,
-        ).pack(side="left")
-
-        opts = ctk.CTkFrame(tf, fg_color="transparent")
-        opts.grid(row=6, column=0, columnspan=4, padx=(14, 14), pady=(6, 4), sticky="w")
-        self.conf_entry = self._inline_field(opts, 0, "FPS conf:", "0.55")
-        self.neg_min_conf_entry = self._inline_field(opts, 2, "Min Conf:", "0.25")
-        self.neg_max_conf_entry = self._inline_field(opts, 4, "Max Conf:", "0.85")
-        self.neg_cooldown_entry = self._inline_field(opts, 6, "Cooldown (kare):", "30")
-        self.neg_preview_var = ctk.BooleanVar(value=True)
-        ctk.CTkCheckBox(opts, text="Preview", variable=self.neg_preview_var).grid(
-            row=0, column=8, padx=(22, 0), pady=4, sticky="w"
+        self._path_row(
+            src, 2, "Video", ctk.CTkEntry(src, textvariable=self.test_video_var),
+            [("Seç", self.browse_test_video)],
         )
 
+        folders = self._collapsible(src, "Çıktı klasörleri")
+        folders.wrap.grid(row=3, column=0, columnspan=3, sticky="ew", pady=(4, 0))
+        folders.grid_columnconfigure(1, weight=1)
+        self.test_out_dir_var = ctk.StringVar(value=os.path.join(os.getcwd(), "test_ciktilari"))
+        self._path_row(
+            folders, 0, "Test çıktısı",
+            ctk.CTkEntry(folders, textvariable=self.test_out_dir_var),
+            [("Seç", self.browse_test_out_dir), ("Aç", self.open_test_out_folder)],
+        )
+        self.neg_out_dir_var = ctk.StringVar(value=os.path.join(os.getcwd(), "hard_negatives"))
+        self._path_row(
+            folders, 1, "Negatifler",
+            ctk.CTkEntry(folders, textvariable=self.neg_out_dir_var),
+            [("Seç", self.browse_neg_out_dir), ("Aç", self.open_neg_folder)],
+        )
+
+        neg = self._card(page, "Negatif toplama")
         self.MODE_PURE = "Saf Negatif Video (içinde İHA YOK)"
         self.MODE_CAND = "İHA'lı Video: sadece aday (manuel ayıkla)"
-        moderow = ctk.CTkFrame(tf, fg_color="transparent")
-        moderow.grid(row=7, column=0, columnspan=4, padx=14, pady=(6, 4), sticky="w")
-        ctk.CTkLabel(
-            moderow,
-            text="Negatif Modu:",
-            anchor="w",
-            text_color="#cfcfcf",
-            font=ctk.CTkFont(weight="bold"),
-        ).grid(row=0, column=0, padx=(0, 8), pady=2, sticky="w")
         self.neg_mode_var = ctk.StringVar(value=self.MODE_PURE)
         ctk.CTkComboBox(
-            moderow,
-            variable=self.neg_mode_var,
-            width=330,
-            values=[self.MODE_PURE, self.MODE_CAND],
-            state="readonly",
-        ).grid(row=0, column=1, padx=(0, 20), pady=2, sticky="w")
-        ctk.CTkLabel(moderow, text="Arka plan her N kare (0=kapalı):", anchor="w").grid(
-            row=0, column=2, padx=(0, 6), pady=2, sticky="w"
+            neg, variable=self.neg_mode_var, width=330,
+            values=[self.MODE_PURE, self.MODE_CAND], state="readonly",
+        ).pack(anchor="w")
+        self.mode_hint = ctk.CTkLabel(
+            neg, text="", text_color=MUTED_TEXT, font=self._font(12), anchor="w"
         )
-        self.neg_bg_entry = ctk.CTkEntry(moderow, width=70)
-        self.neg_bg_entry.insert(0, "90")
-        self.neg_bg_entry.grid(row=0, column=3, pady=2, sticky="w")
-
+        self.mode_hint.pack(anchor="w", pady=(2, 4))
+        self.neg_mode_var.trace_add("write", self._update_mode_hint)
         self.neg_enabled_var = ctk.BooleanVar(value=False)
-        ctk.CTkCheckBox(
-            tf,
-            text="Otomatik Negatif Topla  (Test Videosu başarıyla bitince aynı video/model ile negatif toplamayı otomatik başlat)",
-            variable=self.neg_enabled_var,
-            font=ctk.CTkFont(weight="bold"),
-        ).grid(row=8, column=0, columnspan=4, padx=14, pady=(6, 6), sticky="w")
+        ctk.CTkSwitch(
+            neg, text="Test videosu bitince otomatik negatif topla", variable=self.neg_enabled_var
+        ).pack(anchor="w", pady=(2, 6))
 
-        brow = ctk.CTkFrame(tf, fg_color="transparent")
-        brow.grid(row=9, column=0, columnspan=4, padx=10, pady=(4, 14), sticky="ew")
-        self.test_vid_btn = ctk.CTkButton(
-            brow,
-            text="Test Videosu Oluştur",
-            height=40,
-            font=ctk.CTkFont(size=13, weight="bold"),
-            fg_color="#f5f5f5",
-            hover_color="#d4d4d4",
-            text_color="#000000",
-            command=self.create_test_video,
+        adv = self._collapsible(neg, "Eşik ayarları")
+        adv.wrap.pack(fill="x")
+        opts = ctk.CTkFrame(adv, fg_color="transparent")
+        opts.pack(anchor="w")
+        self.conf_entry = self._add_param(opts, 0, 0, "Test videosu conf", "0.55")
+        self.neg_cooldown_entry = self._add_param(opts, 0, 2, "Cooldown (kare)", "30")
+        self.neg_min_conf_entry = self._add_param(opts, 1, 0, "Negatif min conf", "0.25")
+        self.neg_max_conf_entry = self._add_param(opts, 1, 2, "Negatif max conf", "0.85")
+        self.neg_bg_entry = self._add_param(opts, 2, 0, "Arka plan: her N kare (0=kapalı)", "90")
+        self.neg_preview_var = ctk.BooleanVar(value=True)
+        ctk.CTkCheckBox(opts, text="Önizleme kaydet", variable=self.neg_preview_var).grid(
+            row=2, column=2, columnspan=2, padx=(16, 0), pady=4, sticky="w"
         )
-        self.test_vid_btn.pack(side="left", fill="x", expand=True, padx=(4, 6))
+
+        actions = ctk.CTkFrame(page, fg_color="transparent")
+        actions.pack(fill="x", pady=(0, 12))
+        self.test_vid_btn = self._primary_button(
+            actions, "▶  Test videosu oluştur", self.create_test_video
+        )
+        self.test_vid_btn.pack(side="left", fill="x", expand=True)
         self.neg_btn = ctk.CTkButton(
-            brow,
-            text="Negatif Topla",
-            height=40,
-            font=ctk.CTkFont(size=13, weight="bold"),
-            fg_color="#f5f5f5",
-            hover_color="#d4d4d4",
-            text_color="#000000",
+            actions, text="Negatif topla", height=40, width=140,
             command=self.start_negative_collection,
         )
-        self.neg_btn.pack(side="left", fill="x", expand=True, padx=6)
+        self.neg_btn.pack(side="left", padx=(8, 0))
         ctk.CTkButton(
-            brow,
-            text="Canlı Önizlemede Aç",
-            height=40,
-            width=165,
-            fg_color="#262626",
-            hover_color="#3d3d3d",
-            command=self._go_and_start_live,
-        ).pack(side="left", padx=6)
-        ctk.CTkButton(
-            brow,
-            text="Test Çıktısını Aç",
-            height=40,
-            width=140,
-            fg_color="#262626",
-            hover_color="#3d3d3d",
-            command=self.open_test_out_folder,
-        ).pack(side="left", padx=(6, 4))
+            actions, text="Canlı izle", height=40, width=110, command=self._go_and_start_live
+        ).pack(side="left", padx=(8, 0))
 
-        prog_card = self._card(parent)
-        prog_card.pack(fill="x", pady=(0, 8))
-        p_top = ctk.CTkFrame(prog_card, fg_color="transparent")
-        p_top.pack(fill="x", padx=12, pady=(10, 4))
+        prog = self._card(page)
+        top = ctk.CTkFrame(prog, fg_color="transparent")
+        top.pack(fill="x", pady=(0, 6))
         self.neg_progress_label = ctk.CTkLabel(
-            p_top, text="Negatif / Test: Hazır", font=ctk.CTkFont(size=13, weight="bold")
+            top, text="Negatif / Test: Hazır", font=self._font(13, True)
         )
         self.neg_progress_label.pack(side="left")
-        self.neg_saved_label = ctk.CTkLabel(
-            p_top,
-            text="Kaydedilen: 0",
-            font=ctk.CTkFont(family="Consolas", size=12),
-            text_color="#d0d0d0",
-        )
+        self.neg_saved_label = ctk.CTkLabel(top, text="Kaydedilen: 0", text_color=MUTED_TEXT)
         self.neg_saved_label.pack(side="right")
-        self.neg_progress_bar = ctk.CTkProgressBar(prog_card, height=10)
-        self.neg_progress_bar.pack(fill="x", padx=12, pady=(0, 12))
+        self.neg_progress_bar = ctk.CTkProgressBar(prog, height=6)
+        self.neg_progress_bar.pack(fill="x")
         self.neg_progress_bar.set(0.0)
 
-        info_card = self._card(parent)
-        info_card.pack(fill="both", expand=True)
-        ctk.CTkLabel(
-            info_card,
-            text="▍ HIZLI REHBER",
-            font=ctk.CTkFont(size=13, weight="bold"),
-        ).pack(anchor="w", padx=14, pady=(12, 4))
-        ctk.CTkLabel(
-            info_card,
-            text=(
-                "• Saf Negatif Video: Videoda HİÇ İHA yoksa seç. Modelin her tespiti images/ (ham .jpg) + labels/ (boş .txt) kaydedilir.\n"
-                "• İHA'lı Video (Aday): Sadece adaylar/images/ içine kaydeder, ASLA boş .txt yazmaz. Elle ayıklamak için previews/ klasörüne bak.\n"
-                "• Canlı Önizleme sekmesinden seçili best.pt ve videoyu anlık YOLO kutularıyla izleyebilirsin."
-            ),
-            text_color=MUTED_TEXT,
-            justify="left",
-            font=ctk.CTkFont(size=12),
-        ).pack(anchor="w", padx=14, pady=(0, 14))
-
     def _build_live_tab(self, parent: ctk.CTkFrame) -> None:
-        ctrl = self._card(parent)
-        ctrl.pack(fill="x", pady=(0, 8))
-
-        row = ctk.CTkFrame(ctrl, fg_color="transparent")
-        row.pack(fill="x", padx=14, pady=10)
-
-        self.live_start_btn = ctk.CTkButton(
-            row,
-            text="▶ Canlı Testi Başlat",
-            height=36,
-            width=170,
-            font=ctk.CTkFont(size=13, weight="bold"),
-            fg_color="#f5f5f5",
-            hover_color="#d4d4d4",
-            text_color="#000000",
-            command=self.start_live_preview,
-        )
-        self.live_start_btn.pack(side="left", padx=(0, 8))
-
+        self._page_title(parent, "Önizleme", "Seçili model ve videoyu anlık tespit kutularıyla izle")
+        row = self._card(parent)
+        self.live_start_btn = self._primary_button(row, "▶  Başlat", self.start_live_preview)
+        self.live_start_btn.configure(width=130)
+        self.live_start_btn.pack(side="left")
         self.live_stop_btn = ctk.CTkButton(
-            row,
-            text="■ Canlıyı Durdur",
-            height=36,
-            width=140,
-            fg_color="#2b2b2b",
-            hover_color="#444444",
-            state="disabled",
+            row, text="■  Durdur", height=40, width=100, state="disabled",
             command=self.stop_live_preview,
         )
-        self.live_stop_btn.pack(side="left", padx=(0, 16))
-
-        ctk.CTkLabel(row, text="Canlı conf:").pack(side="left", padx=(0, 6))
+        self.live_stop_btn.pack(side="left", padx=(8, 16))
+        ctk.CTkLabel(row, text="conf", text_color=MUTED_TEXT).pack(side="left", padx=(0, 6))
         self.live_conf_entry = ctk.CTkEntry(row, width=65)
         self.live_conf_entry.insert(0, "0.35")
-        self.live_conf_entry.pack(side="left", padx=(0, 16))
+        self.live_conf_entry.pack(side="left")
 
         self.live_status_label = ctk.CTkLabel(
-            row,
-            text="FPS: -  |  Kare: -  |  Tespit: -",
-            font=ctk.CTkFont(family="Consolas", size=12),
-            text_color="#d0d0d0",
+            parent, text="FPS: -  |  Kare: -  |  Tespit: -", text_color=MUTED_TEXT,
+            font=ctk.CTkFont(family=MONO_FONT, size=12),
         )
-        self.live_status_label.pack(side="right")
-
-        canvas_card = self._card(parent)
+        self.live_status_label.pack(anchor="w", pady=(0, 6))
+        canvas_card = ctk.CTkFrame(parent, border_width=1, fg_color=FIELD_COLOR)
         canvas_card.pack(fill="both", expand=True)
-
+        canvas_card.pack_propagate(False)
         self.live_image_label = ctk.CTkLabel(
             canvas_card,
-            text=(
-                "Canlı görüntü burada gösterilecek.\n\n"
-                "1) 'Video Testi & Negatif' sekmesinden best.pt ve Giriş Videosu seç.\n"
-                "2) '▶ Canlı Testi Başlat' butonuna bas.\n"
-                "(Negatif toplarken de kaydedilen son kutulu kare otomatik buraya düşer.)"
-            ),
+            text="Test & Negatif sayfasından model ve video seç,\nsonra Başlat'a bas.",
             text_color=MUTED_TEXT,
-            font=ctk.CTkFont(size=13),
         )
-        self.live_image_label.pack(fill="both", expand=True, padx=10, pady=10)
+        self.live_image_label.pack(fill="both", expand=True, padx=8, pady=8)
 
     def _go_and_start_live(self) -> None:
         self.show_tab("live")
@@ -997,26 +1279,16 @@ class YoloTrainerApp(ctk.CTk):
         self.live_status_label.configure(text=msg)
 
     def _add_param(
-        self, parent: ctk.CTkFrame, row: int, col: int, label: str, default: str, width: int = 140
+        self, parent: ctk.CTkFrame, row: int, col: int, label: str, default: str, width: int = 120
     ) -> ctk.CTkEntry:
-        ctk.CTkLabel(parent, text=label, anchor="w").grid(
-            row=row, column=col, padx=(14 if col == 0 else 16, 4), pady=6, sticky="w"
+        ctk.CTkLabel(parent, text=label, anchor="w", text_color=MUTED_TEXT).grid(
+            row=row, column=col, padx=(0 if col == 0 else 16, 8), pady=4, sticky="w"
         )
         entry = ctk.CTkEntry(parent, width=width)
         entry.insert(0, default)
-        entry.grid(row=row, column=col + 1, padx=4, pady=6, sticky="w")
+        entry.grid(row=row, column=col + 1, pady=4, sticky="w")
         return entry
 
-    def _inline_field(
-        self, parent: ctk.CTkFrame, col: int, label: str, default: str, width: int = 70
-    ) -> ctk.CTkEntry:
-        ctk.CTkLabel(parent, text=label, anchor="w").grid(
-            row=0, column=col, padx=(0 if col == 0 else 20, 6), pady=4, sticky="w"
-        )
-        entry = ctk.CTkEntry(parent, width=width)
-        entry.insert(0, default)
-        entry.grid(row=0, column=col + 1, padx=0, pady=4, sticky="w")
-        return entry
 
     @staticmethod
     def _open_folder(path: str) -> None:
@@ -1035,17 +1307,17 @@ class YoloTrainerApp(ctk.CTk):
         if not path:
             self.video_model_info.configure(
                 text="⚠ Model seçilmedi: test/negatif için eğitilmiş best.pt seç (temel modele otomatik dönülmez).",
-                text_color="#cfcfcf",
+                text_color=WARN_COLOR,
             )
         elif os.path.isfile(path):
             size_mb = os.path.getsize(path) / (1024 * 1024)
             self.video_model_info.configure(
                 text=f"✔ Kullanılacak model: {os.path.basename(path)}  ({size_mb:.1f} MB)   {os.path.dirname(path)}",
-                text_color="#ffffff",
+                text_color=OK_COLOR,
             )
         else:
             self.video_model_info.configure(
-                text=f"✖ Dosya bulunamadı: {path}", text_color="#ffffff"
+                text=f"✖ Dosya bulunamadı: {path}", text_color=ERR_COLOR
             )
 
     def _resolve_video_model(self) -> Optional[str]:
@@ -1224,6 +1496,9 @@ class YoloTrainerApp(ctk.CTk):
         self.progress_bar.set(0.0)
         for row_id in self.epoch_tree.get_children():
             self.epoch_tree.delete(row_id)
+        self.history.clear()
+        self.chart_source.configure(text="Gösterilen: bu oturumdaki eğitim")
+        self._draw_charts()
 
     def reset_video_progress(self, title: str) -> None:
         self.neg_progress_label.configure(text=f"{title}: Kare 0 / ?")
@@ -1257,6 +1532,10 @@ class YoloTrainerApp(ctk.CTk):
             self.current_epoch = cur
             self.total_epochs = max(1, tot)
             self.last_losses = (box_l, cls_l, dfl_l)
+            self.history.setdefault(cur, {}).update(
+                box=float(box_l), cls=float(cls_l), dfl=float(dfl_l)
+            )
+            self._draw_charts()
 
             self.epoch_label.configure(text=f"Epoch: {cur} / {tot}")
             self.progress_bar.set(min(1.0, cur / tot))
@@ -1285,6 +1564,10 @@ class YoloTrainerApp(ctk.CTk):
                 val_match.group(4),
             )
             box_l, cls_l, dfl_l = self.last_losses
+            self.history.setdefault(self.current_epoch, {}).update(
+                map50=float(map50), map=float(map50_95)
+            )
+            self._draw_charts()
             self.metric_summary.configure(
                 text=f"box_loss: {box_l}   |   cls_loss: {cls_l}   |   dfl_loss: {dfl_l}   |   mAP50: {map50}"
             )
@@ -1332,10 +1615,43 @@ class YoloTrainerApp(ctk.CTk):
         self.current_task = task
         self._stop_requested = False
         self.start_btn.configure(state="disabled")
+        self.resume_btn.configure(state="disabled")
         self.test_vid_btn.configure(state="disabled")
         self.neg_btn.configure(state="disabled")
+        self.sync_btn.configure(state="disabled")
         self.stop_btn.configure(state="normal")
-        self.status_badge.configure(text=status_text, text_color=color)
+        self.status_badge.configure(text=status_text, text_color=ACCENT)
+
+    def sync_to_github(self) -> None:
+        if self._busy_warning():
+            return
+        note = self.sync_note_entry.get().strip()
+        self.append_log("\n> GitHub'a gönderiliyor...\n")
+        self._set_busy("sync", "● Gönderiliyor...", ACCENT)
+        self.stop_btn.configure(state="disabled")  # git islemi yarida kesilmez
+        self.show_tab("log")
+        threading.Thread(target=self._sync_worker, args=(note,), daemon=True).start()
+
+    def _sync_worker(self, note: str) -> None:
+        def log(text: str) -> None:
+            self.after(0, self.append_log, text + "\n")
+
+        status, message = "● Hata", "\n✖ Gönderim başarısız.\n"
+        try:
+            import git_sync
+
+            config = os.path.join(
+                os.path.dirname(os.path.abspath(__file__)), git_sync.CONFIG_NAME
+            )
+            results = git_sync.sync_to_repos(config, note=note, log=log)
+            sent = sum(r.ok for r in results)
+            if sent == len(results):
+                status, message = "● Tamamlandı", "\n✔ Tüm repolar güncel.\n"
+            elif sent:
+                status, message = "● Kısmen gönderildi", "\n⚠ Bazı repolar gönderilemedi.\n"
+        except Exception as exc:
+            log(f"✖ {exc}")
+        self.after(0, self._finish_ui, status, TEXT_COLOR, message, None)
 
     def _busy_warning(self) -> bool:
         if self.is_training:
@@ -1356,12 +1672,15 @@ class YoloTrainerApp(ctk.CTk):
             )
             return
 
-        cmd = self.build_command()
         self.update_preview()
+        self._launch_training(self.build_command(), "Eğitim başlatılıyor")
+
+    def _launch_training(self, cmd: list[str], title: str) -> None:
+        self._save_settings()
         self.clear_log()
         self.reset_metrics()
         self.last_run_dir = None
-        self.append_log(f"> Eğitim başlatılıyor: {' '.join(cmd)}\n\n")
+        self.append_log(f"> {title}: {' '.join(cmd)}\n\n")
         self._set_busy("train", "● Eğitimde...", "#d0d0d0")
         self.show_tab("train")
 
@@ -1623,15 +1942,22 @@ class YoloTrainerApp(ctk.CTk):
         self.process = None
         self.current_task = None
         self.start_btn.configure(state="normal")
+        self.resume_btn.configure(state="normal")
         self.test_vid_btn.configure(state="normal")
         self.neg_btn.configure(state="normal")
+        self.sync_btn.configure(state="normal")
         self.stop_btn.configure(state="disabled")
-        self.status_badge.configure(text=status_text, text_color=color)
+        failed = not status_text.endswith("Tamamlandı")
+        self.status_badge.configure(
+            text=status_text, text_color=ERR_COLOR if failed else OK_COLOR
+        )
         self.append_log(log_msg)
 
         if self._stop_requested:
-            self.status_badge.configure(text="● Durduruldu", text_color="#bdbdbd")
+            self.status_badge.configure(text="● Durduruldu", text_color=MUTED_TEXT)
             return
+        if failed:
+            self.show_tab("log")  # hata ciktisi gorunsun
         if next_step is not None:
             self.after(200, next_step)
         elif finished_task is None:
@@ -1644,7 +1970,11 @@ class YoloTrainerApp(ctk.CTk):
             self.append_log("\n■ Kullanıcı tarafından durdurma istendi...\n")
 
     def on_close(self) -> None:
+        self._save_settings()
         self._live_stop_event.set()
+        if self.current_task == "sync":
+            messagebox.showinfo("Gönderim Sürüyor", "GitHub'a gönderim bitince kapatabilirsin.")
+            return
         if self.process is not None and self.is_training:
             if messagebox.askyesno("Çıkış", "İşlem devam ediyor. Durdurup çıkılsın mı?"):
                 self._stop_requested = True
