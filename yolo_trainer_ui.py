@@ -281,6 +281,57 @@ SETTING_FIELDS = (
 )
 
 
+def _nav_icon(kind: str, color: str) -> object:
+    """Menu ikonunu kodla cizer (PIL gerekir)."""
+    from PIL import Image, ImageDraw
+
+    s = 8
+    im = Image.new("RGBA", (24 * s, 24 * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    w = 2 * s
+
+    def p(*v: int) -> list[int]:
+        return [x * s for x in v]
+
+    def line(*v: int) -> None:
+        d.line(p(*v), fill=color, width=w, joint="curve")
+
+    if kind == "train":
+        line(13, 3, 6, 13, 12, 13, 11, 21, 18, 11, 12, 11, 13, 3)
+    elif kind == "test":
+        d.ellipse(p(5, 5, 19, 19), outline=color, width=w)
+        for seg in ((12, 2, 12, 7), (12, 17, 12, 22), (2, 12, 7, 12), (17, 12, 22, 12)):
+            line(*seg)
+    elif kind == "live":
+        d.rounded_rectangle(p(3, 5, 21, 19), 3 * s, outline=color, width=w)
+        d.polygon(p(10, 9, 10, 15, 15, 12), fill=color)
+    elif kind == "chart":
+        line(4, 4, 4, 20, 20, 20)
+        line(7, 15, 11, 10, 14, 13, 20, 6)
+    else:
+        d.rounded_rectangle(p(3, 4, 21, 20), 3 * s, outline=color, width=w)
+        line(7, 9, 10, 12, 7, 15)
+        line(12, 15, 17, 15)
+    return im
+
+
+def _app_mark() -> object:
+    """Kendi logo dosyasi yoksa kullanilan drone isareti."""
+    from PIL import Image, ImageDraw
+
+    size = 256
+    u = size / 40
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, size - 1, size - 1), 10 * u, fill=ACCENT)
+    for x, y in ((11, 11), (29, 11), (11, 29), (29, 29)):
+        d.line((20 * u, 20 * u, x * u, y * u), fill=ACCENT_TEXT, width=int(3 * u))
+        d.ellipse(((x - 5) * u, (y - 5) * u, (x + 5) * u, (y + 5) * u),
+                  outline=ACCENT_TEXT, width=int(2.5 * u))
+    d.ellipse((15 * u, 15 * u, 25 * u, 25 * u), fill=ACCENT_TEXT)
+    return im
+
+
 def check_dataset(yaml_path: str) -> str:
     """data.yaml'daki train/val/test setlerini tarar, Turkce rapor dondurur."""
     import hashlib
@@ -463,6 +514,8 @@ class YoloTrainerApp(ctk.CTk):
         self.active_tab: str = "train"
 
         self.build_ui()
+        # CustomTkinter kendi ikonunu gecikmeli atar; bizimki ondan sonra gelmeli
+        self.after(300, self._style_window)
         self.lift()
         self.attributes("-topmost", True)
         self.after(200, lambda: self.attributes("-topmost", False))
@@ -477,18 +530,17 @@ class YoloTrainerApp(ctk.CTk):
         side.grid(row=0, column=0, sticky="nsew")
         side.pack_propagate(False)
 
+        head = ctk.CTkFrame(side, fg_color="transparent")
+        head.pack(fill="x", padx=16, pady=(20, 20))
         self._logo_img = self._load_logo()
         if self._logo_img is not None:
-            ctk.CTkLabel(side, image=self._logo_img, text="").pack(
-                anchor="w", padx=20, pady=(22, 2)
-            )
-        else:
-            ctk.CTkLabel(side, text="KADRONE", font=self._font(22, True)).pack(
-                anchor="w", padx=20, pady=(22, 0)
-            )
+            ctk.CTkLabel(head, image=self._logo_img, text="").pack(side="left")
+        names = ctk.CTkFrame(head, fg_color="transparent")
+        names.pack(side="left", padx=10)
+        ctk.CTkLabel(names, text="KADRONE", font=self._font(17, True), height=20).pack(anchor="w")
         ctk.CTkLabel(
-            side, text="YOLO Trainer", text_color=MUTED_TEXT, font=self._font(12)
-        ).pack(anchor="w", padx=20, pady=(0, 18))
+            names, text="YOLO Trainer", text_color=MUTED_TEXT, font=self._font(12), height=16
+        ).pack(anchor="w")
 
         for key, label in (
             ("train", "Eğitim"),
@@ -503,6 +555,17 @@ class YoloTrainerApp(ctk.CTk):
             )
             btn.pack(fill="x", padx=12, pady=2)
             self.nav_buttons[key] = btn
+        self.nav_icons: dict[str, tuple[ctk.CTkImage, ctk.CTkImage]] = {}
+        try:
+            for key, btn in self.nav_buttons.items():
+                idle, active = (
+                    ctk.CTkImage(im, im, size=(18, 18))
+                    for im in (_nav_icon(key, MUTED_TEXT), _nav_icon(key, ACCENT))
+                )
+                self.nav_icons[key] = (idle, active)
+                btn.configure(image=idle, compound="left")
+        except ImportError:
+            pass  # PIL yoksa menu yalnizca yazi ile calisir
 
         # alttan yukari: durdur, durum, sistem bilgisi
         self.stop_btn = ctk.CTkButton(
@@ -706,24 +769,62 @@ class YoloTrainerApp(ctk.CTk):
                 text_color=ACCENT if active else MUTED_TEXT,
                 font=self._font(14, active),
             )
+            if name in self.nav_icons:
+                btn.configure(image=self.nav_icons[name][active])
 
-    def _load_logo(self) -> Optional[ctk.CTkImage]:
+    def _logo_source(self) -> Optional[object]:
+        """kadrone_logo.* dosyasi varsa onu, yoksa cizilen isareti verir."""
         try:
             from PIL import Image
-        except Exception:
+        except ImportError:
             return None
         base = os.path.dirname(os.path.abspath(__file__))
         for ext in ("png", "jpg", "jpeg", "webp"):
             path = os.path.join(base, f"kadrone_logo.{ext}")
             if os.path.isfile(path):
                 try:
-                    img = Image.open(path).convert("RGB")
-                    w = min(180, max(1, int(img.width * 48 / img.height)))
-                    h = max(1, int(img.height * w / img.width))
-                    return ctk.CTkImage(light_image=img, dark_image=img, size=(w, h))
+                    return Image.open(path).convert("RGBA")
                 except Exception:
-                    return None
-        return None
+                    break
+        return _app_mark()
+
+    def _load_logo(self) -> Optional[ctk.CTkImage]:
+        img = self._logo_source()
+        if img is None:
+            return None
+        scale = min(72 / img.width, 40 / img.height)
+        size = (max(1, int(img.width * scale)), max(1, int(img.height * scale)))
+        return ctk.CTkImage(light_image=img, dark_image=img, size=size)
+
+    def _style_window(self) -> None:
+        """Pencere ikonu ve (Windows 11'de) baslik cubugu rengi."""
+        img = self._logo_source()
+        if img is None:
+            return
+        try:
+            from PIL import Image, ImageTk
+
+            side = max(img.size)
+            square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+            square.paste(img, ((side - img.width) // 2, (side - img.height) // 2))
+            if sys.platform == "win32":
+                import ctypes
+
+                ico = os.path.join(tempfile.gettempdir(), "kadrone_icon.ico")
+                square.save(ico, sizes=[(16, 16), (32, 32), (48, 48), (256, 256)])
+                self.iconbitmap(ico)
+                hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
+                rgb = SIDEBAR_COLOR.lstrip("#")
+                color = ctypes.c_int(int(rgb[4:] + rgb[2:4] + rgb[:2], 16))  # BGR
+                # 35 = DWMWA_CAPTION_COLOR; Windows 10'da sessizce yok sayilir
+                ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                    hwnd, 35, ctypes.byref(color), ctypes.sizeof(color)
+                )
+            else:
+                self._icon_photo = ImageTk.PhotoImage(square.resize((64, 64)))
+                self.iconphoto(True, self._icon_photo)
+        except Exception as exc:
+            print(f"Pencere stili uygulanamadı: {exc}")
 
     @staticmethod
     def _font(size: int = 13, bold: bool = False) -> ctk.CTkFont:
@@ -1985,5 +2086,10 @@ class YoloTrainerApp(ctk.CTk):
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32":
+        # gorev cubugunda Python yerine uygulamanin ikonu gorunsun
+        import ctypes
+
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("kadrone.yolotrainer")
     app = YoloTrainerApp()
     app.mainloop()
